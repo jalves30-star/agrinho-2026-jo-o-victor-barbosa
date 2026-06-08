@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroForte - Painel do Produtor</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --dark: #1b5e20;
+            --accent: #f57c00;
+            --bg: #f4f7f4;
+            --text: #2c3e50;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--dark), var(--primary));
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Layout Principal */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cartões Gerais */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #e8f5e9;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Coluna Esquerda: Clima */
+        .weather-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .select-weather {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        .weather-display {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: background 0.5s ease;
+        }
+
+        .chuva { background: linear-gradient(135deg, #4b7bec, #3867d6); }
+        .sol { background: linear-gradient(135deg, #f7b731, #fa8231); }
+        .frio { background: linear-gradient(135deg, #a5d6a7, #66bb6a); color: #1b5e20; }
+        .normal { background: linear-gradient(135deg, #2e7d32, #4caf50); }
+
+        .weather-temp {
+            font-size: 3rem;
+            margin: 0.5rem 0;
+        }
+
+        /* Coluna Direita: Painel Dinâmico */
+        .dashboard-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .alert-box {
+            padding: 1rem;
+            border-left: 5px solid;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Lista de Manejo */
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .task-item input {
+            margin-right: 1rem;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        /* Rodapé */
+        footer {
+            margin-top: auto;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>AgroForte</h1>
+            <p>Equilíbrio entre produção e meio ambiente</p>
+        </div>
+        <div>
+            <span id="current-date"></span>
+        </div>
+    </header>
+
+    <main>
+        <section class="weather-section">
+            <div class="card">
+                <h2>Simulador de Clima</h2>
+                <p style="margin-bottom: 1rem; font-size: 0.9rem; color: #666;">Altere o clima abaixo para ver as recomendações ecológicas mudarem em tempo real:</p>
+                <select id="weather-selector" class="select-weather" onchange="updateDashboard()">
+                    <option value="normal">Clima Ideal (Regular)</option>
+                    <option value="chuva">Chuva Forte / Tempestade</option>
+                    <option value="sol">Muito Sol / Estiagem</option>
+                    <option value="frio">Muito Frio / Geada</option>
+                </select>
+            </div>
+
+            <div id="weather-card" class="card weather-display normal">
+                <h3 id="weather-status">Tempo Estável</h3>
+                <div class="weather-temp" id="weather-temp">24°C</div>
+                <p id="weather-desc">Condições ideais para o manejo geral da lavoura.</p>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="card">
+                <h2>Alertas e Recomendações de Sustentabilidade</h2>
+                <div id="insights-container">
+                    </div>
+            </div>
+
+            <div class="card">
+                <h2>Práticas de Manejo Atuais</h2>
+                <ul class="task-list" id="task-container">
+                    </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 AgroForte - Cultivando um futuro sustentável através da tecnologia.</p>
+    </footer>
+
+    <script>
+        // Atualiza a data do cabeçalho
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR', options);
+
+        // Base de dados dinâmica para os estados climáticos
+        const agroData = {
+            normal: {
+                temp: "25°C",
+                status: "Tempo Ideal",
+                desc: "Ótimo momento para monitoramento biológico.",
+                bgClass: "normal",
+                alerts: [
+                    { type: "success", text: "Solo com umidade adequada. Realize a rotação de culturas planejada." },
+                    { type: "info", text: "Momento perfeito para aplicar adubação orgânica de liberação lenta." }
+                ],
+                tasks: ["Verificar armadilhas de controle biológico", "Monitorar crescimento das mudas", "Manutenir equipamentos de irrigação"]
+            },
+            chuva: {
+                temp: "19°C",
+                status: "Chuva Forte",
+                desc: "Atenção ao escoamento da água e proteção do solo.",
+                bgClass: "chuva",
+                alerts: [
+                    { type: "warning", text: "Risco de lixiviação de nutrientes. Suspenda qualquer aplicação de fertilizantes hoje." },
+                    { type: "success", text: "Aproveite a água pluvial! Seus sistemas de captação e cisternas estão operando em capacidade máxima." }
+                ],
+                tasks: ["Checar canais de drenagem contra erosão", "Suspender irrigação artificial", "Avaliar acúmulo de água nas áreas baixas"]
+            },
+            sol: {
+                temp: "34°C",
+                status: "Muito Sol / Seco",
+                desc: "Alerta de estresse hídrico e evapotranspiração alta.",
+                bgClass: "sol",
+                alerts: [
+                    { type: "danger", text: "Alto índice de evaporação. Ative a irrigação inteligente apenas no período noturno ou início da manhã." },
+                    { type: "info", text: "A cobertura morta (palhada) no solo ajudará a reter a umidade essencial." }
+                ],
+                tasks: ["Programar irrigação por gotejamento noturna", "Verificar umidade profunda do solo", "Proteger mudas sensíveis com sombrite se necessário"]
+            },
+            frio: {
+                temp: "8°C",
+                status: "Frio Intenso",
+                desc: "Risco de desaceleração do crescimento ou geada leve.",
+                bgClass: "frio",
+                alerts: [
+                    { type: "warning", text: "O metabolismo das plantas está reduzido. Evite podas ou manejos agressivos nas próximas 48 horas." },
+                    { type: "info", text: "Culturas integradas com floresta (ILPF) apresentam maior proteção térmica natural." }
+                ],
+                tasks: ["Verificar previsão de geada para a madrugada", "Aplicar técnicas de cobertura de solo para aquecimento", "Monitorar estufas de mudas"]
+            }
+        };
+
+        function updateDashboard() {
+            const selector = document.getElementById('weather-selector');
+            const selectedCondition = selector.value;
+            const data = agroData[selectedCondition];
+
+            // 1. Atualiza o Card de Clima
+            const weatherCard = document.getElementById('weather-card');
+            weatherCard.className = `card weather-display ${data.bgClass}`;
+            document.getElementById('weather-status').innerText = data.status;
+            document.getElementById('weather-temp').innerText = data.temp;
+            document.getElementById('weather-desc').innerText = data.desc;
+
+            // 2. Atualiza os Alertas Dinâmicos
+            const insightsContainer = document.getElementById('insights-container');
+            insightsContainer.innerHTML = ''; // Limpa os antigos
+
+            data.alerts.forEach(alert => {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert-box`;
+                
+                // Estilização das cores das caixas de alerta baseadas no tipo
+                if(alert.type === 'success') {
+                    alertDiv.style.backgroundColor = '#e8f5e9';
+                    alertDiv.style.borderColor = '#2e7d32';
+                    alertDiv.style.color = '#1b5e20';
+                } else if(alert.type === 'warning') {
+                    alertDiv.style.backgroundColor = '#fff3e0';
+                    alertDiv.style.borderColor = '#f57c00';
+                    alertDiv.style.color = '#e65100';
+                } else if(alert.type === 'danger') {
+                    alertDiv.style.backgroundColor = '#ffebee';
+                    alertDiv.style.borderColor = '#c62828';
+                    alertDiv.style.color = '#b71c1c';
+                } else {
+                    alertDiv.style.backgroundColor = '#e3f2fd';
+                    alertDiv.style.borderColor = '#1565c0';
+                    alertDiv.style.color = '#0d47a1';
+                }
+
+                alertDiv.innerHTML = `<strong>${alert.type.toUpperCase()}:</strong> ${alert.text}`;
+                insightsContainer.appendChild(alertDiv);
+            });
+
+            // 3. Atualiza as Tarefas Recomendadas
+            const taskContainer = document.getElementById('task-container');
+            taskContainer.innerHTML = ''; // Limpa as antigas
+
+            data.tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                li.innerHTML = `<input type="checkbox"> <span>${task}</span>`;
+                taskContainer.appendChild(li);
+            });
+        }
+
+        // Inicializa o site com o clima normal
+        updateDashboard();
+    </script>
+</body>
+</html>
